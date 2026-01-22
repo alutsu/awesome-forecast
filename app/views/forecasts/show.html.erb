@@ -1,0 +1,59 @@
+<% unit_symbol = @units == "celsius" ? "C" : "F" %>
+<% other_units = @units == "celsius" ? "fahrenheit" : "celsius" %>
+
+<%= turbo_frame_tag "forecast_result" do %>
+  <div class="bg-white rounded-lg shadow p-6">
+    <div class="flex justify-between items-start mb-4">
+      <div>
+        <h2 class="text-xl font-bold">
+          <%= @forecast.location %>
+          <% if @cached %>
+            <span class="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded ml-2">cached</span>
+          <% else %>
+            <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded ml-2">live</span>
+          <% end %>
+        </h2>
+        <p class="text-gray-500 text-sm">Zip: <%= @zip_code %></p>
+      </div>
+      <div class="text-right text-sm">
+        <%= link_to forecast_path(address: @address, units: other_units),
+            data: { turbo_frame: "forecast_result" },
+            class: "text-blue-600 hover:underline" do %>
+          Switch to °<%= other_units == "celsius" ? "C" : "F" %>
+        <% end %>
+        <br>
+        <%= link_to "New search", forecasts_path, class: "text-gray-500 hover:underline" %>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-4 mb-6">
+      <%= image_tag weather_icon_url(@forecast.icon, size: "4x"), alt: @forecast.description, class: "w-20 h-20" %>
+      <div>
+        <div class="text-5xl font-bold"><%= @forecast.current_temp %>°<%= unit_symbol %></div>
+        <div class="text-gray-600"><%= @forecast.description %></div>
+      </div>
+      <div class="ml-auto text-sm text-gray-600">
+        <p>Feels like: <%= @forecast.feels_like %>°</p>
+        <p>Humidity: <%= @forecast.humidity %>%</p>
+        <p>High: <%= @forecast.high %>° / Low: <%= @forecast.low %>°</p>
+      </div>
+    </div>
+
+    <% if @forecast.daily.any? %>
+      <hr class="my-4">
+      <h3 class="font-bold mb-3">5-Day Forecast</h3>
+      <div class="grid grid-cols-5 gap-2">
+        <% @forecast.daily.each do |day| %>
+          <div class="text-center p-2 bg-gray-50 rounded">
+            <p class="font-medium"><%= day.date.strftime("%a") %></p>
+            <%= image_tag weather_icon_url(day.icon), alt: day.description, class: "w-10 h-10 mx-auto" %>
+            <p class="text-sm">
+              <span class="text-red-600"><%= day.high %>°</span> /
+              <span class="text-blue-600"><%= day.low %>°</span>
+            </p>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+<% end %>
